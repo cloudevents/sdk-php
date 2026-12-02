@@ -78,6 +78,25 @@ class UnmarshallerTest extends TestCase
         self::assertSame(['comacme' => 'foo'], $events[0]->getExtensions());
     }
 
+    public function testUnmarshalBinaryRequestHeaderNamesAreCaseInsensitive(): void
+    {
+        $events = Unmarshaller::createJsonUnmarshaller()->unmarshal(
+            Message::parseRequest(
+                "GET /endpoint HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\nContent-Length: 15\r\nCe-Specversion: 1.0\r\nCE-ID: 1234-1234-1234\r\nCe-Source: %2Fvar%2Fdata\r\nce-Type: com.example.someevent\r\nCe-Subject: larger-context\r\nCe-Comacme: foo\r\n\r\n{\"key\":\"value\"}"
+            )
+        );
+
+        self::assertCount(1, $events);
+
+        self::assertSame('1.0', $events[0]->getSpecVersion());
+        self::assertSame('1234-1234-1234', $events[0]->getId());
+        self::assertSame('/var/data', $events[0]->getSource());
+        self::assertSame('com.example.someevent', $events[0]->getType());
+        self::assertSame('larger-context', $events[0]->getSubject());
+        self::assertSame(['key' => 'value'], $events[0]->getData());
+        self::assertSame(['comacme' => 'foo'], $events[0]->getExtensions());
+    }
+
     public function testUnmarshalBinaryRequestInvalidContentType(): void
     {
         $this->expectException(UnsupportedContentTypeException::class);

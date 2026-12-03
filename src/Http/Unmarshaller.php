@@ -115,7 +115,7 @@ final class Unmarshaller implements UnmarshallerInterface
         $attributes = [];
 
         foreach ($headers as $key => $values) {
-            $key = (string) $key;
+            $key = strtolower((string) $key);
             /** @psalm-suppress UndefinedFunction */
             if (\str_starts_with($key, 'ce-')) {
                 $attributes[substr($key, 3)] = implode(', ', $values);

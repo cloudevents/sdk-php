@@ -58,6 +58,52 @@ class CloudEventTest extends TestCase
         self::assertEquals('application/json', $event->getDataContentType());
     }
 
+    public static function providesValidDataContentTypes(): array
+    {
+        return [
+            ['application/json'],
+            ['application/json; charset=utf-8'],
+            ['text/plain;charset=us-ascii'],
+            ['application/vnd.apache.thrift.binary'],
+            ['application/ld+json'],
+            ['image/svg+xml'],
+            ['multipart/form-data; boundary="a b"'],
+        ];
+    }
+
+    /**
+     * @dataProvider providesValidDataContentTypes
+     */
+    public function testCanSetValidDataContentType(string $dataContentType): void
+    {
+        $event = $this->getEvent()->setDataContentType($dataContentType);
+        self::assertSame($dataContentType, $event->getDataContentType());
+    }
+
+    public static function providesInvalidDataContentTypes(): array
+    {
+        return [
+            [''],
+            ['json'],
+            ['application/'],
+            ['application json/x'],
+            ["application/json\n"],
+            ["application/json; charset=utf-8\r\nX-Other: 1"],
+        ];
+    }
+
+    /**
+     * @dataProvider providesInvalidDataContentTypes
+     */
+    public function testCannotSetInvalidDataContentType(string $dataContentType): void
+    {
+        $event = $this->getEvent();
+
+        $this->expectException(ValueError::class);
+
+        $event->setDataContentType($dataContentType);
+    }
+
     public function testGetSetDataSchema(): void
     {
         $event = $this->getEvent();

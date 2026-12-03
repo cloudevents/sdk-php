@@ -155,7 +155,11 @@ trait CloudEventTrait
 
     private function setDataContentType(?string $dataContentType): self
     {
-        if ($dataContentType !== null && \preg_match('#^[-\w]+/[-\w]+$#', $dataContentType) !== 1) {
+        // RFC 9110 media type: type "/" subtype as tokens, then optional parameters without control characters
+        $token = '[!#$%&\x27*+.^_`|~0-9A-Za-z-]+';
+        $pattern = '/^' . $token . '\/' . $token . '(?:[ \t]*;[^\x00-\x08\x0A-\x1F\x7F]*)?\z/';
+
+        if ($dataContentType !== null && \preg_match($pattern, $dataContentType) !== 1) {
             throw new ValueError(
                 \sprintf('%s(): Argument #1 ($dataContentType) must be a valid mime-type string or null, "%s" given', __METHOD__, $dataContentType)
             );

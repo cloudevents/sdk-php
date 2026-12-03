@@ -45,7 +45,7 @@ final class Unmarshaller implements UnmarshallerInterface
      */
     public function unmarshal(MessageInterface $message): array
     {
-        $contentType = strtolower(explode(';', $message->getHeader('Content-Type')[0] ?? '')[0]);
+        $contentType = strtolower(trim(explode(';', $message->getHeader('Content-Type')[0] ?? '')[0]));
 
         foreach ($this->configuration as $type => $entry) {
             switch ($contentType) {

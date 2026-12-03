@@ -55,6 +55,27 @@ class UnmarshallerTest extends TestCase
         );
     }
 
+    public function testUnmarshalContentTypeWithWhitespaceBeforeParameters(): void
+    {
+        $structured = Unmarshaller::createJsonUnmarshaller()->unmarshal(
+            Message::parseRequest(
+                "GET /endpoint HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/cloudevents+json ; charset=utf-8\r\nContent-Length: 97\r\n\r\n{\"specversion\":\"1.0\",\"id\":\"1234-1234-1234\",\"source\":\"\/var\/data\",\"type\":\"com.example.someevent\"}"
+            )
+        );
+
+        self::assertCount(1, $structured);
+        self::assertSame('1234-1234-1234', $structured[0]->getId());
+
+        $batch = Unmarshaller::createJsonUnmarshaller()->unmarshal(
+            Message::parseRequest(
+                "GET /endpoint HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/cloudevents-batch+json\t;charset=utf-8\r\nContent-Length: 99\r\n\r\n[{\"specversion\":\"1.0\",\"id\":\"1234-1234-1234\",\"source\":\"\/var\/data\",\"type\":\"com.example.someevent\"}]"
+            )
+        );
+
+        self::assertCount(1, $batch);
+        self::assertSame('1234-1234-1234', $batch[0]->getId());
+    }
+
     public function testUnmarshalBinaryRequest(): void
     {
         $events = Unmarshaller::createJsonUnmarshaller()->unmarshal(

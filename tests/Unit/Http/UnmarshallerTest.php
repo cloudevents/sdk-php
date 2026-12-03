@@ -108,6 +108,20 @@ class UnmarshallerTest extends TestCase
         );
     }
 
+    public function testUnmarshalBinaryRequestContentTypeWithParameters(): void
+    {
+        $events = Unmarshaller::createJsonUnmarshaller()->unmarshal(
+            Message::parseRequest(
+                "GET /endpoint HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: 15\r\nce-specversion: 1.0\r\nce-id: 1234-1234-1234\r\nce-source: %2Fvar%2Fdata\r\nce-type: com.example.someevent\r\n\r\n{\"key\":\"value\"}"
+            )
+        );
+
+        self::assertCount(1, $events);
+
+        self::assertSame('application/json; charset=utf-8', $events[0]->getDataContentType());
+        self::assertSame(['key' => 'value'], $events[0]->getData());
+    }
+
     public function testUnmarshalBatchRequest(): void
     {
         $events = Unmarshaller::createJsonUnmarshaller()->unmarshal(

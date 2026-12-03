@@ -7,6 +7,7 @@ namespace Tests\Unit\Http;
 use CloudEvents\V1\CloudEventInterface;
 use CloudEvents\Http\Marshaller;
 use CloudEvents\Http\MarshallerInterface;
+use CloudEvents\Http\Unmarshaller;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use GuzzleHttp\Psr7\Message;
@@ -67,6 +68,31 @@ class MarshallerTest extends TestCase
             "GET /endpoint HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\nContent-Length: 15\r\nce-specversion: 1.0\r\nce-id: 1234-1234-1234\r\nce-source: %2Fvar%2Fdata\r\nce-type: com.example.someevent\r\nce-dataschema: com.example%2Fschema\r\nce-subject: larger-context\r\nce-time: 2018-04-05T17%3A31%3A00Z\r\nce-comacme: foo\r\n\r\n{\"key\":\"value\"}",
             Message::toString($request)
         );
+    }
+
+    public function testMarshalBinaryRequestWithoutData(): void
+    {
+        /** @var CloudEventInterfaceV1|Stub $event */
+        $event = $this->createStub(CloudEventInterface::class);
+        $event->method('getSpecVersion')->willReturn('1.0');
+        $event->method('getId')->willReturn('1234-1234-1234');
+        $event->method('getSource')->willReturn('/var/data');
+        $event->method('getType')->willReturn('com.example.someevent');
+        $event->method('getData')->willReturn(null);
+        $event->method('getExtensions')->willReturn([]);
+
+        $request = Marshaller::createJsonMarshaller()
+            ->marshalBinaryRequest($event, 'GET', 'https://example.com/endpoint');
+
+        self::assertSame(
+            "GET /endpoint HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\nContent-Length: 0\r\nce-specversion: 1.0\r\nce-id: 1234-1234-1234\r\nce-source: %2Fvar%2Fdata\r\nce-type: com.example.someevent\r\n\r\n",
+            Message::toString($request)
+        );
+
+        $events = Unmarshaller::createJsonUnmarshaller()->unmarshal($request);
+
+        self::assertSame('1234-1234-1234', $events[0]->getId());
+        self::assertNull($events[0]->getData());
     }
 
     public function testMarshalBatchRequest(): void

@@ -108,6 +108,15 @@ class CloudEventImmutableTest extends TestCase
         $event->withExtension('comBAD', '1.1');
     }
 
+    public function testCannotSetExtensionAttributeWithTrailingNewline(): void
+    {
+        $event = $this->getEvent();
+
+        $this->expectException(ValueError::class);
+
+        $event->withExtension("comacme\n", '1.1');
+    }
+
     public function testCannotSetReservedExtensionAttribute(): void
     {
         $event = $this->getEvent();
@@ -145,6 +154,26 @@ class CloudEventImmutableTest extends TestCase
         self::assertEquals(12345, $event->getExtension('comacme'));
         self::assertNull($event->getExtension('comacme2'));
         self::assertEquals(['comacme' => 12345], $event->getExtensions());
+    }
+
+    public function testExtensionNamesMadeOfDigits(): void
+    {
+        $event = new CloudEventImmutable(
+            '1234-1234-1234',
+            '/var/data',
+            'com.example.someevent',
+            null,
+            null,
+            null,
+            null,
+            null,
+            ['123' => 'foo', '0' => 'bar']
+        );
+
+        self::assertSame('foo', $event->getExtension('123'));
+        self::assertSame('bar', $event->getExtension('0'));
+        self::assertSame('foo', CloudEventImmutable::createFromInterface($event)->getExtension('123'));
+        self::assertSame('baz', $event->withExtensions(['456' => 'baz'])->getExtension('456'));
     }
 
     public function testCanCreateFromInterface(): void

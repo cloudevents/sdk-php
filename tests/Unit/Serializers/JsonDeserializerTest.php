@@ -48,6 +48,32 @@ class JsonDeserializerTest extends TestCase
         self::assertEquals(['comacme' => 'foo'], $event->getExtensions());
     }
 
+    public function testDeserializeExtensionNamesMadeOfDigits(): void
+    {
+        $formatter = JsonDeserializer::create();
+
+        $event = $formatter->deserializeStructured(
+            '{"specversion":"1.0","id":"1234-1234-1234","source":"\/var\/data","type":"com.example.someevent","0":"foo","123":"bar"}'
+        );
+
+        self::assertSame(['0' => 'foo', '123' => 'bar'], $event->getExtensions());
+
+        $event = $formatter->deserializeBinary(
+            '{"key":"value"}',
+            'application/json',
+            [
+                'specversion' => '1.0',
+                'id' => '1234-1234-1234',
+                'source' => '%2Fvar%2Fdata',
+                'type' => 'com.example.someevent',
+                '0' => 'foo',
+                '123' => 'bar',
+            ]
+        );
+
+        self::assertSame(['0' => 'foo', '123' => 'bar'], $event->getExtensions());
+    }
+
     public function testDeserializeStructuredUnsupportedSpecVersion(): void
     {
         $formatter = JsonDeserializer::create();

@@ -98,7 +98,7 @@ final class JsonDeserializer implements DeserializerInterface
         }
 
         return $this->denormalizer->denormalize(
-            array_merge(
+            array_replace(
                 array_map('rawurldecode', $attributes),
                 ['data' => $decoded, 'datacontenttype' => $contentType]
             )

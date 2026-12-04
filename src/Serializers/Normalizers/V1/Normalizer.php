@@ -28,7 +28,7 @@ final class Normalizer implements NormalizerInterface
      */
     public function normalize(CloudEventInterface $cloudEvent, bool $rawData): array
     {
-        return array_merge(
+        return array_replace(
             AttributeConverter::toArray($cloudEvent, $this->configuration),
             DataFormatter::encode($cloudEvent->getData(), $rawData)
         );

@@ -52,6 +52,36 @@ class JsonSerializerTest extends TestCase
         );
     }
 
+    public function testSerializeExtensionNamesMadeOfDigits(): void
+    {
+        /** @var CloudEventInterfaceV1|Stub $event */
+        $event = $this->createStub(CloudEventInterfaceV1::class);
+        $event->method('getSpecVersion')->willReturn('1.0');
+        $event->method('getId')->willReturn('1234-1234-1234');
+        $event->method('getSource')->willReturn('/var/data');
+        $event->method('getType')->willReturn('com.example.someevent');
+        $event->method('getData')->willReturn(['key' => 'value']);
+        $event->method('getExtensions')->willReturn(['comacme' => 'foo', '123' => 'bar']);
+
+        $formatter = JsonSerializer::create();
+
+        self::assertSame(
+            '{"specversion":"1.0","id":"1234-1234-1234","source":"\/var\/data","type":"com.example.someevent","comacme":"foo","123":"bar","data":{"key":"value"}}',
+            $formatter->serializeStructured($event)
+        );
+        self::assertSame(
+            [
+                'specversion' => '1.0',
+                'id' => '1234-1234-1234',
+                'source' => '%2Fvar%2Fdata',
+                'type' => 'com.example.someevent',
+                'comacme' => 'foo',
+                '123' => 'bar',
+            ],
+            $formatter->serializeBinary($event)['attributes']
+        );
+    }
+
     public function testSerializeStructuredUnsupportedSpecVersion(): void
     {
         /** @var CloudEventInterface|Stub $event */

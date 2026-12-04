@@ -31,7 +31,8 @@ final class AttributeConverter
             'time' => TimeFormatter::encode($cloudEvent->getTime(), $configuration['subsecondPrecision'] ?? 0),
         ], fn ($attr) => $attr !== null);
 
-        return array_merge($attributes, $cloudEvent->getExtensions());
+        // array_merge() would renumber an extension named "123", array_replace() keeps it
+        return array_replace($attributes, $cloudEvent->getExtensions());
     }
 
     /**
@@ -52,7 +53,8 @@ final class AttributeConverter
 
         /** @var mixed $value */
         foreach ($attributes as $attribute => $value) {
-            switch ($attribute) {
+            // a string keeps PHP 7 from matching an int key 0 against 'specversion'
+            switch ((string) $attribute) {
                 case 'specversion':
                 case 'id':
                 case 'source':

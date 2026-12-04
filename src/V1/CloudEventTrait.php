@@ -32,7 +32,7 @@ trait CloudEventTrait
 
     /**
      * @param mixed $data
-     * @param array<string,bool|int|string|null> $extensions
+     * @param array<array-key,bool|int|string|null> $extensions
      */
     public function __construct(
         string $id,
@@ -235,12 +235,13 @@ trait CloudEventTrait
     }
 
     /**
-     * @param array<string,bool|int|string|null> $extensions
+     * @param array<array-key,bool|int|string|null> $extensions
      */
     private function setExtensions(array $extensions): self
     {
         foreach ($extensions as $attribute => $value) {
-            $this->setExtension($attribute, $value);
+            // PHP turns a key such as "123" into an int
+            $this->setExtension((string) $attribute, $value);
         }
 
         return $this;
@@ -251,7 +252,7 @@ trait CloudEventTrait
      */
     private function setExtension(string $attribute, $value): self
     {
-        if (\preg_match('/^[a-z0-9]+$/', $attribute) !== 1) {
+        if (\preg_match('/^[a-z0-9]+\z/', $attribute) !== 1) {
             throw new ValueError(
                 \sprintf('%s(): Argument #1 ($attribute) must match the regex [a-z0-9]+, %s given', __METHOD__, $attribute)
             );

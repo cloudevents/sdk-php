@@ -89,7 +89,7 @@ final class CloudEventImmutable implements CloudEventInterface
     }
 
     /**
-     * @param array<string,bool|int|string|null> $extensions
+     * @param array<array-key,bool|int|string|null> $extensions
      */
     public function withExtensions(array $extensions): self
     {

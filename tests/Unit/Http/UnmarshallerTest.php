@@ -118,6 +118,18 @@ class UnmarshallerTest extends TestCase
         self::assertSame(['comacme' => 'foo'], $events[0]->getExtensions());
     }
 
+    public function testUnmarshalBinaryRequestExtensionNamesMadeOfDigits(): void
+    {
+        $events = Unmarshaller::createJsonUnmarshaller()->unmarshal(
+            Message::parseRequest(
+                "GET /endpoint HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\nContent-Length: 15\r\nce-specversion: 1.0\r\nce-id: 1234-1234-1234\r\nce-source: %2Fvar%2Fdata\r\nce-type: com.example.someevent\r\nce-123: foo\r\n\r\n{\"key\":\"value\"}"
+            )
+        );
+
+        self::assertCount(1, $events);
+        self::assertSame(['123' => 'foo'], $events[0]->getExtensions());
+    }
+
     public function testUnmarshalBinaryRequestInvalidContentType(): void
     {
         $this->expectException(UnsupportedContentTypeException::class);

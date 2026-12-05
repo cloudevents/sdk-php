@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CloudEvents\Serializers;
 
 use CloudEvents\CloudEventInterface;
+use CloudEvents\Exceptions\InvalidAttributeException;
 use CloudEvents\Exceptions\InvalidPayloadSyntaxException;
 use CloudEvents\Exceptions\UnsupportedSpecVersionException;
 use CloudEvents\Exceptions\MissingAttributeException;
@@ -87,6 +88,7 @@ final class JsonDeserializer implements DeserializerInterface
      * @throws InvalidPayloadSyntaxException
      * @throws UnsupportedSpecVersionException
      * @throws MissingAttributeException
+     * @throws InvalidAttributeException
      */
     public function deserializeBinary(string $data, string $contentType, array $attributes): CloudEventInterface
     {
@@ -95,6 +97,11 @@ final class JsonDeserializer implements DeserializerInterface
             $decoded = json_decode($data, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $e) {
             throw new InvalidPayloadSyntaxException(null, 0, $e);
+        }
+
+        // data_base64 can't be an attribute because in binary mode the data is the body
+        if (array_key_exists('data_base64', $attributes)) {
+            throw new InvalidAttributeException('data_base64 is not a valid attribute in binary mode.');
         }
 
         return $this->denormalizer->denormalize(

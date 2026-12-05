@@ -243,4 +243,80 @@ class JsonDeserializerTest extends TestCase
             ]
         );
     }
+
+    public static function providesHeaderValues(): array
+    {
+        return [
+            ['plain', 'plain'],
+            ['a%20b', 'a b'],
+            ['%20lead', ' lead'],
+            ["  padded\t", 'padded'],
+            ['100%25', '100%'],
+            ['100%', '100%'],
+            ['100%zz', '100%zz'],
+            ['Euro %e2%82%ac', "Euro \u{20AC}"],
+            ['%22quoted%22', '"quoted"'],
+            ['"quoted value"', 'quoted value'],
+            ['" a "', ' a '],
+            ['"a\\"b"', 'a"b'],
+            ['a\\b', 'a\\b'],
+            ['"abc', 'abc'],
+            ['"abc\\', 'abc\\'],
+            ['"\\%41"', 'A'],
+            ['%"4"1', 'A'],
+        ];
+    }
+
+    /**
+     * @dataProvider providesHeaderValues
+     */
+    public function testDeserializeBinaryDecodesHeaderValues(string $input, string $expected): void
+    {
+        $event = JsonDeserializer::create()->deserializeBinary(
+            '{"key":"value"}',
+            'application/json',
+            [
+                'specversion' => '1.0',
+                'id' => '1234-1234-1234',
+                'source' => '%2Fvar%2Fdata',
+                'type' => 'com.example.someevent',
+                'subject' => $input,
+            ]
+        );
+
+        self::assertSame($expected, $event->getSubject());
+    }
+
+    public static function providesInvalidUtf8HeaderValues(): array
+    {
+        return [
+            ['%FF'],
+            ['%C0%A0'],
+            ['%ED%A0%80'],
+            ['%E2%82'],
+            ['a%80b'],
+            ["caf\xE9"],
+        ];
+    }
+
+    /**
+     * @dataProvider providesInvalidUtf8HeaderValues
+     */
+    public function testDeserializeBinaryRejectsInvalidUtf8(string $input): void
+    {
+        $this->expectException(InvalidAttributeException::class);
+        $this->expectExceptionMessage('The value of the subject attribute is not valid UTF-8.');
+
+        JsonDeserializer::create()->deserializeBinary(
+            '{"key":"value"}',
+            'application/json',
+            [
+                'specversion' => '1.0',
+                'id' => '1234-1234-1234',
+                'source' => '%2Fvar%2Fdata',
+                'type' => 'com.example.someevent',
+                'subject' => $input,
+            ]
+        );
+    }
 }

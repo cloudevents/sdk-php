@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CloudEvents\Serializers;
 
 use CloudEvents\CloudEventInterface;
+use CloudEvents\Exceptions\InvalidAttributeException;
 use CloudEvents\Exceptions\InvalidPayloadSyntaxException;
 use CloudEvents\Exceptions\UnsupportedSpecVersionException;
 use CloudEvents\Exceptions\MissingAttributeException;
@@ -87,6 +88,7 @@ final class JsonDeserializer implements DeserializerInterface
      * @throws InvalidPayloadSyntaxException
      * @throws UnsupportedSpecVersionException
      * @throws MissingAttributeException
+     * @throws InvalidAttributeException
      */
     public function deserializeBinary(string $data, string $contentType, array $attributes): CloudEventInterface
     {
@@ -97,11 +99,55 @@ final class JsonDeserializer implements DeserializerInterface
             throw new InvalidPayloadSyntaxException(null, 0, $e);
         }
 
+        $decodedAttributes = [];
+        foreach ($attributes as $name => $value) {
+            $decodedAttributes[$name] = self::decodeAttributeValue($name, $value);
+        }
+
         return $this->denormalizer->denormalize(
             array_merge(
-                array_map('rawurldecode', $attributes),
+                $decodedAttributes,
                 ['data' => $decoded, 'datacontenttype' => $contentType]
             )
         );
+    }
+
+    /**
+     * Decodes an HTTP header value as described in section 3.1.3.2 of the HTTP protocol binding.
+     * Leading and trailing spaces and tabs are removed, double quotes are removed after the
+     * backslash escapes within them are resolved and then percent-encoded bytes are decoded.
+     *
+     * @param array-key $name
+     *
+     * @throws InvalidAttributeException
+     */
+    private static function decodeAttributeValue($name, string $value): string
+    {
+        $value = trim($value, " \t");
+
+        if (strpos($value, '"') !== false) {
+            $unquoted = '';
+            $inQuote = false;
+            $length = strlen($value);
+            for ($i = 0; $i < $length; $i++) {
+                $char = $value[$i];
+                if ($char === '"') {
+                    $inQuote = !$inQuote;
+                } elseif ($char === '\\' && $inQuote && $i + 1 < $length) {
+                    $unquoted .= $value[++$i];
+                } else {
+                    $unquoted .= $char;
+                }
+            }
+            $value = $unquoted;
+        }
+
+        $decoded = rawurldecode($value);
+
+        if (preg_match('//u', $decoded) !== 1) {
+            throw new InvalidAttributeException(sprintf('The value of the %s attribute is not valid UTF-8.', $name));
+        }
+
+        return $decoded;
     }
 }

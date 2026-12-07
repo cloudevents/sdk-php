@@ -101,16 +101,18 @@ final class JsonDeserializer implements DeserializerInterface
             throw new InvalidPayloadSyntaxException(null, 0, $e);
         }
 
-        // data_base64 can't be an attribute because in binary mode the data is the body
-        if (array_key_exists('data_base64', $attributes)) {
-            throw new InvalidAttributeException('data_base64 is not a valid attribute in binary mode.');
-        }
-
-        return $this->denormalizer->denormalize(
+        $event = $this->denormalizer->denormalize(
             array_merge(
                 array_map('rawurldecode', $attributes),
                 ['data' => $decoded, 'datacontenttype' => $contentType]
             )
         );
+
+        // data_base64 can't be an attribute because in binary mode the data is the body
+        if (array_key_exists('data_base64', $attributes)) {
+            throw new InvalidAttributeException('data_base64 is not a valid attribute in binary mode.');
+        }
+
+        return $event;
     }
 }

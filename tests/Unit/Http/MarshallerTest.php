@@ -85,7 +85,7 @@ class MarshallerTest extends TestCase
             ->marshalBinaryRequest($event, 'GET', 'https://example.com/endpoint');
 
         self::assertSame(
-            "GET /endpoint HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\nContent-Length: 0\r\nce-specversion: 1.0\r\nce-id: 1234-1234-1234\r\nce-source: %2Fvar%2Fdata\r\nce-type: com.example.someevent\r\n\r\n",
+            "GET /endpoint HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\nContent-Length: 4\r\nce-specversion: 1.0\r\nce-id: 1234-1234-1234\r\nce-source: %2Fvar%2Fdata\r\nce-type: com.example.someevent\r\n\r\nnull",
             Message::toString($request)
         );
 

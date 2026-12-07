@@ -181,7 +181,7 @@ class JsonSerializerTest extends TestCase
 
         self::assertSame(
             [
-                'data' => '',
+                'data' => 'null',
                 'contentType' => 'application/json',
                 'attributes' => [
                     'specversion' => '1.0',

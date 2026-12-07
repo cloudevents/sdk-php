@@ -73,9 +73,9 @@ final class JsonSerializer implements SerializerInterface
 
         $normalized = $this->normalizer->normalize($cloudEvent, true);
 
-        // An event without data has an empty body in binary mode
+        // An event without data is sent as null because receivers up to 1.2.0 reject an empty body
         /** @var string */
-        $data = \array_key_exists('data', $normalized) ? json_encode($normalized['data']) : '';
+        $data = json_encode($normalized['data'] ?? null);
         unset($normalized['data']);
 
         /** @var string */

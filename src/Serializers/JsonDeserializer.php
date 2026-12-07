@@ -33,6 +33,7 @@ final class JsonDeserializer implements DeserializerInterface
      * @throws InvalidPayloadSyntaxException
      * @throws UnsupportedSpecVersionException
      * @throws MissingAttributeException
+     * @throws InvalidAttributeException
      */
     public function deserializeStructured(string $payload): CloudEventInterface
     {
@@ -54,6 +55,7 @@ final class JsonDeserializer implements DeserializerInterface
      * @throws InvalidPayloadSyntaxException
      * @throws UnsupportedSpecVersionException
      * @throws MissingAttributeException
+     * @throws InvalidAttributeException
      *
      * @return list<CloudEventInterface>
      */

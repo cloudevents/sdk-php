@@ -8,6 +8,7 @@ use CloudEvents\CloudEventInterface;
 use CloudEvents\Serializers\JsonDeserializer;
 use CloudEvents\Serializers\DeserializerInterface;
 use Psr\Http\Message\MessageInterface;
+use CloudEvents\Exceptions\InvalidAttributeException;
 use CloudEvents\Exceptions\InvalidPayloadSyntaxException;
 use CloudEvents\Exceptions\UnsupportedContentTypeException;
 use CloudEvents\Exceptions\UnsupportedSpecVersionException;
@@ -40,6 +41,7 @@ final class Unmarshaller implements UnmarshallerInterface
      * @throws UnsupportedContentTypeException
      * @throws UnsupportedSpecVersionException
      * @throws MissingAttributeException
+     * @throws InvalidAttributeException
      *
      * @return list<CloudEventInterface>
      */
@@ -67,6 +69,7 @@ final class Unmarshaller implements UnmarshallerInterface
      * @throws InvalidPayloadSyntaxException
      * @throws UnsupportedSpecVersionException
      * @throws MissingAttributeException
+     * @throws InvalidAttributeException
      *
      * @return list<CloudEventInterface>
      */
@@ -85,6 +88,7 @@ final class Unmarshaller implements UnmarshallerInterface
      * @throws InvalidPayloadSyntaxException
      * @throws UnsupportedSpecVersionException
      * @throws MissingAttributeException
+     * @throws InvalidAttributeException
      *
      * @return list<CloudEventInterface>
      */
@@ -129,6 +133,7 @@ final class Unmarshaller implements UnmarshallerInterface
      * @throws InvalidPayloadSyntaxException
      * @throws UnsupportedSpecVersionException
      * @throws MissingAttributeException
+     * @throws InvalidAttributeException
      *
      * @return list<CloudEventInterface>
      */

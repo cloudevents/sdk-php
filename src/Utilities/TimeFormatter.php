@@ -63,7 +63,11 @@ final class TimeFormatter
             ? DateTimeImmutable::createFromFormat(self::RFC3339_EXTENDED_FORMAT, self::truncateOverPrecision($time), new DateTimeZone(self::TIME_ZONE))
             : DateTimeImmutable::createFromFormat(self::RFC3339_FORMAT, $time, new DateTimeZone(self::TIME_ZONE));
 
-        if ($decoded === false) {
+        // createFromFormat() moves fields that are out of range into the next unit and only warns about it,
+        // so February 30 would become March 2
+        $errors = DateTimeImmutable::getLastErrors();
+
+        if ($decoded === false || ($errors !== false && $errors['warning_count'] > 0)) {
             throw new ValueError(
                 \sprintf('%s(): Argument #1 ($time) is not a valid RFC3339 timestamp', __METHOD__)
             );

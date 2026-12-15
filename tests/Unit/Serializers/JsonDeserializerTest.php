@@ -243,4 +243,42 @@ class JsonDeserializerTest extends TestCase
             ]
         );
     }
+
+    public function testDeserializeBinaryDataBase64Attribute(): void
+    {
+        $formatter = JsonDeserializer::create();
+
+        $this->expectException(InvalidAttributeException::class);
+
+        $formatter->deserializeBinary(
+            '{"key":"value"}',
+            'application/json',
+            [
+                'specversion' => '1.0',
+                'id' => '1234-1234-1234',
+                'source' => '%2Fvar%2Fdata',
+                'type' => 'com.example.someevent',
+                'data_base64' => 'eyJrZXkiOiJvdGhlciJ9',
+            ]
+        );
+    }
+
+    public function testDeserializeBinaryDataBase64AttributeUnsupportedSpecVersion(): void
+    {
+        $formatter = JsonDeserializer::create();
+
+        $this->expectException(UnsupportedSpecVersionException::class);
+
+        $formatter->deserializeBinary(
+            '{"key":"value"}',
+            'application/json',
+            [
+                'specversion' => '0.3',
+                'id' => '1234-1234-1234',
+                'source' => '%2Fvar%2Fdata',
+                'type' => 'com.example.someevent',
+                'data_base64' => 'eyJrZXkiOiJvdGhlciJ9',
+            ]
+        );
+    }
 }

@@ -90,9 +90,10 @@ final class JsonDeserializer implements DeserializerInterface
      */
     public function deserializeBinary(string $data, string $contentType, array $attributes): CloudEventInterface
     {
+        // An empty body in binary mode means the event has no data
         try {
             /** @var mixed */
-            $decoded = json_decode($data, true, 512, JSON_THROW_ON_ERROR);
+            $decoded = $data === '' ? null : json_decode($data, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException $e) {
             throw new InvalidPayloadSyntaxException(null, 0, $e);
         }

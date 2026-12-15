@@ -166,6 +166,34 @@ class JsonSerializerTest extends TestCase
         );
     }
 
+    public function testSerializeBinaryWithoutData(): void
+    {
+        /** @var CloudEventInterfaceV1|Stub $event */
+        $event = $this->createStub(CloudEventInterfaceV1::class);
+        $event->method('getSpecVersion')->willReturn('1.0');
+        $event->method('getId')->willReturn('1234-1234-1234');
+        $event->method('getSource')->willReturn('/var/data');
+        $event->method('getType')->willReturn('com.example.someevent');
+        $event->method('getData')->willReturn(null);
+        $event->method('getExtensions')->willReturn([]);
+
+        $formatter = JsonSerializer::create();
+
+        self::assertSame(
+            [
+                'data' => 'null',
+                'contentType' => 'application/json',
+                'attributes' => [
+                    'specversion' => '1.0',
+                    'id' => '1234-1234-1234',
+                    'source' => '%2Fvar%2Fdata',
+                    'type' => 'com.example.someevent',
+                ],
+            ],
+            $formatter->serializeBinary($event)
+        );
+    }
+
     public function testSerializeBinaryUnsupportedSpecVersion(): void
     {
         /** @var CloudEventInterface|Stub $event */

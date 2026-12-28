@@ -9,6 +9,7 @@ use CloudEvents\Http\Unmarshaller;
 use CloudEvents\Http\UnmarshallerInterface;
 use PHPUnit\Framework\TestCase;
 use GuzzleHttp\Psr7\Message;
+use CloudEvents\Exceptions\InvalidAttributeException;
 use CloudEvents\Exceptions\UnsupportedContentTypeException;
 
 class UnmarshallerTest extends TestCase
@@ -125,6 +126,28 @@ class UnmarshallerTest extends TestCase
         Unmarshaller::createJsonUnmarshaller()->unmarshal(
             Message::parseRequest(
                 "GET /endpoint HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/xml\r\nContent-Length: 4\r\nce-specversion: 1.0\r\nce-id: 1234-1234-1234\r\nce-source: %2Fvar%2Fdata\r\nce-type: com.example.someevent\r\nce-dataschema: com.example%2Fschema\r\nce-subject: larger-context\r\nce-time: 2018-04-05T17%3A31%3A00Z\r\nce-comacme: foo\r\n\r\nDATA"
+            )
+        );
+    }
+
+    public static function providesInvalidAttributeHeaders(): array
+    {
+        return [
+            ['ce-foo_bar: baz'],
+            ['ce-data_base64: eyJrZXkiOiJvdGhlciJ9'],
+        ];
+    }
+
+    /**
+     * @dataProvider providesInvalidAttributeHeaders
+     */
+    public function testUnmarshalBinaryRequestInvalidAttributeHeader(string $header): void
+    {
+        $this->expectException(InvalidAttributeException::class);
+
+        Unmarshaller::createJsonUnmarshaller()->unmarshal(
+            Message::parseRequest(
+                "GET /endpoint HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\nContent-Length: 15\r\nce-specversion: 1.0\r\nce-id: 1234-1234-1234\r\nce-source: %2Fvar%2Fdata\r\nce-type: com.example.someevent\r\n{$header}\r\n\r\n{\"key\":\"value\"}"
             )
         );
     }

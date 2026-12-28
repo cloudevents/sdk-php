@@ -200,6 +200,25 @@ class JsonDeserializerTest extends TestCase
         self::assertEquals(['comacme' => 'foo'], $event->getExtensions());
     }
 
+    public function testDeserializeBinaryWithoutData(): void
+    {
+        $formatter = JsonDeserializer::create();
+
+        $event = $formatter->deserializeBinary(
+            '',
+            'application/json',
+            [
+                'specversion' => '1.0',
+                'id' => '1234-1234-1234',
+                'source' => '%2Fvar%2Fdata',
+                'type' => 'com.example.someevent',
+            ]
+        );
+
+        self::assertEquals('1234-1234-1234', $event->getId());
+        self::assertNull($event->getData());
+    }
+
     public function testDeserializeBinaryUnsupportedSpecVersion(): void
     {
         $formatter = JsonDeserializer::create();
